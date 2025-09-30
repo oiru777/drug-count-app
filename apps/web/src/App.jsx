@@ -17,16 +17,18 @@ function App() {
     const ctx = canvas.getContext("2d");
     const img = imgRef.current;
 
-    // 画像の表示サイズに合わせてcanvas調整
+    if (!img.complete) return;
+
     const displayWidth = img.clientWidth;
     const displayHeight = img.clientHeight;
+
     canvas.width = displayWidth;
     canvas.height = displayHeight;
+    ctx.clearRect(0, 0, displayWidth, displayHeight);
 
-    const scaleX = displayWidth / 640;
-    const scaleY = displayHeight / 640;
+    console.log("img:", img.clientWidth, img.clientHeight);
+    console.log("canvas:", canvas.width, canvas.height);
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = "red";
     ctx.lineWidth = 2;
     ctx.font = "16px Arial";
@@ -34,16 +36,14 @@ function App() {
 
     boxes.forEach((box) => {
       const [xmin, ymin, xmax, ymax, label] = box;
-      const boxWidth = xmax - xmin;
-      const boxHeight = ymax - ymin;
 
-      ctx.strokeRect(
-        xmin * scaleX,
-        ymin * scaleY,
-        boxWidth * scaleX,
-        boxHeight * scaleY
-      );
-      ctx.fillText(label, xmin * scaleX + 4, ymin * scaleY + 16);
+      const x = xmin;
+      const y = ymin;
+      const width = xmax - xmin;
+      const height = ymax - ymin;
+
+      ctx.strokeRect(x, y, width, height);
+      ctx.fillText(label, x + 4, y + 16);
     });
   }, [boxes, imageSrc]);
 
@@ -145,7 +145,10 @@ function App() {
 
 // YOLOv8形式の出力 [1, 300, 6] → 検出結果に変換（640スケール固定）
 async function parseYOLOOutput(outputTensor) {
+  console.log("outputTensor.shape:", outputTensor.shape);
+
   const data = await outputTensor.squeeze().array(); // shape: [300, 6]
+  console.log("outputTensor.shape:", outputTensor.shape);
 
   const boxes = [];
   const scores = [];
@@ -155,12 +158,13 @@ async function parseYOLOOutput(outputTensor) {
     const [x, y, w, h, conf, classId] = data[i];
 
     if (conf > 0.5) {
-      const xmin = x - w / 2;
-      const ymin = y - h / 2;
-      const xmax = x + w / 2;
-      const ymax = y + h / 2;
+      const xmin = x - h / 2;
+      const ymin = y - w / 2;
+      const xmax = x + h / 2;
+      const ymax = y + w / 2;
 
       boxes.push([xmin, ymin, xmax, ymax]);
+      console.log([xmin, ymin, xmax, ymax]);
       scores.push(conf);
       classIds.push(Math.round(classId));
     }
