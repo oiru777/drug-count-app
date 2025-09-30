@@ -29,6 +29,9 @@ function App() {
     console.log("img:", img.clientWidth, img.clientHeight);
     console.log("canvas:", canvas.width, canvas.height);
 
+    const scaleX = img.width / 640;
+    const scaleY = img.height / 640;
+
     ctx.strokeStyle = "red";
     ctx.lineWidth = 2;
     ctx.font = "16px Arial";
@@ -37,10 +40,10 @@ function App() {
     boxes.forEach((box) => {
       const [xmin, ymin, xmax, ymax, label] = box;
 
-      const x = xmin;
-      const y = ymin;
-      const width = xmax - xmin;
-      const height = ymax - ymin;
+      const x = xmin * scaleX;
+      const y = ymin * scaleY;
+      const width = (xmax - xmin) * scaleX;
+      const height = (ymax - ymin) * scaleY;
 
       ctx.strokeRect(x, y, width, height);
       ctx.fillText(label, x + 4, y + 16);
